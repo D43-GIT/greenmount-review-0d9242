@@ -308,16 +308,24 @@ set(0);new IntersectionObserver(function(es){if(es[0].isIntersecting){if(!used&&
 .cf-nav button{width:52px;height:52px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
 .cf-nav span{min-width:64px;text-align:center;font-size:14px}
 #trust{overflow:hidden;padding-left:0;padding-right:0}
-#trust .belt{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-#trust ul{display:flex;grid-template-columns:none;width:max-content;max-width:none;margin:0;gap:0;animation:belt 36s linear infinite}
-#trust li{flex:0 0 200px;height:62px}
+#trust .belt{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#trust .belt+.belt{margin-top:8px}
+#trust ul{display:flex;grid-template-columns:none;width:max-content;max-width:none;margin:0;padding:0;gap:0;animation:belt 20s linear infinite}
+#trust .back ul{animation-direction:reverse}
+#trust li{flex:0 0 132px;height:56px}
+#trust img{max-width:116px}
+@media(min-width:900px){#trust li{flex-basis:160px}#trust img{max-width:136px}}
 @keyframes belt{to{transform:translate3d(-50%,0,0)}}
 </style>
 <script id="cf-js">
 (function(){
 var ul=document.querySelector('#trust ul');
-if(ul){var set=[].slice.call(ul.children),belt=document.createElement('div');belt.className='belt';ul.parentNode.insertBefore(belt,ul);belt.appendChild(ul);
- for(var r=0;r<3;r++)set.forEach(function(li){var c=li.cloneNode(true);c.setAttribute('aria-hidden','true');ul.appendChild(c)})}
+if(ul){var all=[].slice.call(ul.children),k=all[0],hav=all[all.length-1],rows=[[k,all[1],all[2],hav],[k,all[3],all[4]]],sec=ul.parentNode,made=[];
+ rows.forEach(function(row,n){var belt=document.createElement('div'),u=document.createElement('ul');belt.className=n?'belt back':'belt';
+  var half=Math.ceil(2000/(row.length*132));for(var r=0;r<half*2;r++)row.forEach(function(li){var c=li.cloneNode(true),im=c.querySelector('img');if(im)im.loading='eager';if(r||(n&&li===k))c.setAttribute('aria-hidden','true');u.appendChild(c)});
+  belt.appendChild(u);sec.insertBefore(belt,ul);made.push([u,half*row.length])});
+ sec.removeChild(ul);
+ var speed=function(){made.forEach(function(m){m[0].style.animationDuration=(m[1]*m[0].firstChild.getBoundingClientRect().width/80)+'s'})};speed();addEventListener('resize',speed)}
 var box=document.querySelector('#work .works');if(!box)return;
 var it=[].slice.call(box.children),N=it.length,at=0,x0=null,y0=0,dx=0,moved=false;
 box.classList.add('cf');box.tabIndex=0;box.setAttribute('aria-label','Finished work. Swipe, drag or use the arrows');
