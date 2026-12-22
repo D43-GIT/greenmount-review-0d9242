@@ -142,8 +142,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #69
 .end .row{margin-top:34px;flex-direction:column;max-width:340px;margin-left:auto;margin-right:auto}
 footer{margin-top:110px;padding:110px 22px calc(96px + env(safe-area-inset-bottom));text-align:center;color:#f4ead8;font-size:15px;background:linear-gradient(rgba(24,17,9,.66),rgba(24,17,9,.82)),#2a2118 url(img/hedges-hero.webp) center/cover}
 footer img{width:170px;height:auto;margin:0 auto 22px} footer details{max-width:34ch;margin:30px auto 0;font-size:13px} footer summary{cursor:pointer;min-height:40px}
-.snd{position:fixed;z-index:30;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #cdb184;background:#fbf4e6;color:#694816;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);cursor:pointer}
-.snd svg{width:22px;height:22px} .snd .x{display:none} .snd[data-off] .x{display:inline} .snd[data-off] .w{display:none}
 dialog{border:0;background:transparent;width:min(96vw,1000px);max-width:96vw;margin:auto;color:#fff;text-align:center}
 dialog::backdrop{background:rgba(18,12,6,.92)}
 dialog img,dialog video{width:auto;max-width:100%;max-height:74svh;margin:0 auto;border-radius:20px}
@@ -223,8 +221,6 @@ dialog p{font:500 26px CG,serif;margin:16px 0}
 
 <footer><img src="img/logo-white.webp" width="480" height="122" decoding="async" alt="Aurian Haus"><p>Brandon &amp; Jürgen</p><p>hello@aurianhaus.com</p>
 <details><summary>The fine print</summary><p>Home details are from public listings, checked December 2026, and may change. Pictures and video are Aurian Haus work and are not Greenmount or Abedian &amp; Co’s design. Aurian Haus is a trading name of The Trustee for House of Hansen Trust.</p></details></footer>
-
-<button type="button" class="snd" id="snd" data-off aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <dialog id="view"><div id="vbox"></div><p id="vt"></p><button type="button" class="btn soft" id="vx">Close</button></dialog>
 <script>
 (function(){
@@ -271,23 +267,6 @@ $$('.home').forEach(function(b){b.onclick=function(){b.setAttribute('aria-presse
 $$('.pack').forEach(function(b){b.onclick=function(){var on=b.getAttribute('aria-pressed')!=='true';$$('.pack').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed',on);picks()}});
 $('#copy').onclick=function(){var t=$('#copyt');(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(function(){t.textContent='Copied'},function(){t.textContent='Use Coffee on site'});setTimeout(function(){t.textContent='Copy our picks'},2500)};
 picks();
-/* sound: live beach and chords, on unless switched off; phones only allow it after a first touch */
-var sb=$('#snd'),ac,master,want=true,on=false,ducked=false,nx=0,ci=0;
-function loud(){return $$('video').some(function(m){return !m.paused&&!m.ended&&(!m.muted||m.closest('dialog[open]'))})}
-function ramp(v,s){var g=master.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}
-function noise(){var r=ac.sampleRate,len=r*9,f=r,raw=new Float32Array(len+f),v=0,b=ac.createBuffer(1,len,r),d=b.getChannelData(0),i;for(i=0;i<len+f;i++){v=(v+.02*(Math.random()*2-1))/1.02;raw[i]=v*3.2}for(i=0;i<len;i++)d[i]=i<f?raw[i]*(i/f)+raw[len+i]*(1-i/f):raw[i];return b}
-function wave(buf,type,freq,base,swing,rate){var s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=buf;s.loop=true;fl.type=type;fl.frequency.value=freq;g.gain.value=base;l.frequency.value=rate;lg.gain.value=swing;l.connect(lg);lg.connect(g.gain);s.connect(fl);fl.connect(g);g.connect(master);s.start();l.start()}
-var CH=[[130.81,196,246.94,329.63],[110,164.81,261.63,329.63],[87.31,174.61,261.63,329.63],[98,196,246.94,293.66]];
-function chord(){if(!on||ducked||ac.currentTime<nx-1)return;var t=ac.currentTime+.05;CH[ci++%4].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type=i?'sine':'triangle';o.frequency.value=f;o.detune.value=(i-1.5)*3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+3.5+i*.4);g.gain.setValueAtTime(.045,t+7);g.gain.linearRampToValueAtTime(0,t+12);o.connect(g);g.connect(master);o.start(t);o.stop(t+12.1)});nx=t+8}
-function start(){var C=window.AudioContext||window.webkitAudioContext;if(!C||on)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- if(!ac){ac=new C();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);var b=noise();wave(b,'lowpass',520,.22,.16,.11);wave(b,'highpass',1800,.035,.03,.083)}
- ac.resume();on=true;nx=0;ducked=loud();ramp(ducked?0:.9,2.5);chord();sb.removeAttribute('data-off')}
-function first(e){if(sb.contains(e.target))return;if(want)start();if(on){document.removeEventListener('click',first,true);document.removeEventListener('touchend',first,true)}}
-document.addEventListener('click',first,true);document.addEventListener('touchend',first,true);
-sb.onclick=function(){if(on){want=false;on=false;ramp(0,.6);setTimeout(function(){if(!on)ac.suspend()},700);sb.setAttribute('data-off','')}else{want=true;start()}};
-function check(){if(!on)return;var d=loud();if(d!==ducked){ducked=d;ramp(d?0:.9,d?.4:1.8)}chord()}
-['play','pause','ended','volumechange','close'].forEach(function(e){document.addEventListener(e,check,true)});setInterval(check,400);
-document.addEventListener('visibilitychange',function(){if(ac)document.hidden?ac.suspend():on&&ac.resume()});
 /* play video only when seen; reveal sections */
 if('IntersectionObserver' in window){var vo=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.2});$$('.hero video').forEach(function(v){vo.observe(v)});
 (function(){var g=document.getElementById('glide');if(!g)return;var ps=[].slice.call(g.querySelectorAll('.p3')),dots=document.getElementById('gdots'),cur=-1,raf=0,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
